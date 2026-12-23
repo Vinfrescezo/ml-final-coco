@@ -1,0 +1,21 @@
+# 环境与下载缓存（体积大、可从脚本重建）
+pylibs/
+pylibs2/
+wheels/
+tmp/
+acl-recovery/
+.venv/
+*.zip
+
+# 重复的原始副本（与 CoCo-main 内容相同，299MB）
+CoCo_原始版_源码与数据/
+
+# 超过 GitHub 单文件 100MB 上限的 AMAP 邻接矩阵（可用 CoCo_原始版_源码与数据.zip 解压恢复）
+CoCo-main/dataset/amap/
+
+# Python 缓存
+__pycache__/
+*.pyc
+
+# 训练输出
+CoCo-main/log.csv
