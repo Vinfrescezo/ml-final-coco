@@ -41,6 +41,19 @@ PPR 的传送概率 α 为 0.2。脚本用 NumPy 和 SciPy 实现官方代码中
 
 CSV 记录数据集、变体、种子及 ACC、NMI、ARI、macro-F1，所有指标均乘以 100。ACC 和 macro-F1 使用匈牙利算法对齐标签。控制台记录各数据集的准备时间和整条命令的用时。将实际执行时间、环境和遇到的问题填入 `复现日志.md`。
 
+## 四个数据集的五种子实验
+
+下面的命令在 `part_b` 目录运行，假设课程的 `CoCo-main.zip` 位于小组仓库目录旁边。数据包放在其他位置时，修改 `--archive` 后面的路径。新建虚拟环境后运行时，将 `python` 替换成 `.\.venv\Scripts\python.exe`。
+
+```powershell
+python -X utf8 .\run_m1_m2.py --archive ..\..\CoCo-main.zip --datasets cora amap eat uat --seeds 0 1 2 3 4 --output .\results\m1_m2_runs.csv
+python -X utf8 .\summarize_m1_m2.py .\results\m1_m2_runs.csv .\results\m1_m2_summary.csv
+```
+
+第一条命令写入 40 行[逐种子结果](results/m1_m2_runs.csv)。第二条命令先核对每个数据集和变体是否恰好有种子 0–4 的五行，再对每个指标单独计算均值和总体标准差，输出 8 行[汇总数据](results/m1_m2_summary.csv)。计算时保留原始精度，表格展示时保留两位小数。
+
+设某组某个指标的五次分数为 $x_0,\ldots,x_4$。均值是 $\bar{x}=\sum_{i=0}^{4}x_i/5$，标准差是 $\sigma=\sqrt{\sum_{i=0}^{4}(x_i-\bar{x})^2/5}$。代码里的 `mean(axis=0)` 和 `std(axis=0, ddof=0)` 分别按列计算这两个值。分母取 5，与 CoCo 官方训练脚本中 NumPy 的 `std()` 默认设置一致。在 Excel 中可用 `AVERAGE` 和 `STDEV.P` 对同一组的五个分数计算。
+
 ## 主结果与 M5
 
 小组已有的 Table 1 主结果在仓库根目录的 `old_logs/`，对应的环境和超参数见根目录的 `环境配置说明.md`。已有 M5 日志对应 Cora。B 部分后续在同一套小组训练环境下用 `CoCo-main/train.py` 的 `--no_compact` 跑 EAT、UAT。
