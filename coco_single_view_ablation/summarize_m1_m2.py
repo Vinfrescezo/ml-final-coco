@@ -1,4 +1,4 @@
-"""Summarize the 40 Part B single-view ablation runs."""
+"""Summarize the 40 CoCo M1 and M2 single-view ablation runs."""
 
 import argparse
 import csv

@@ -1,8 +1,10 @@
-# CoCo B 部分环境配置与运行说明
+# CoCo 单视角消融实验环境与运行说明
+
+实验负责人为刘龙雨。
 
 ## 实验范围
 
-按更新后的小组实验分工，成员 B 负责论文图 2 的 M1、M2 消融。M1 使用原图的局部滤波特征，M2 使用 PPR 扩散图的全局滤波特征。两者都直接对滤波特征做 K-means，无需模型训练。
+本实验复现论文图 2 中的 M1、M2 单视角消融。M1 使用原图的局部滤波特征，M2 使用 PPR 扩散图的全局滤波特征。两者都直接对滤波特征做 K-means，无需模型训练。
 
 Cora、AMAP、EAT、UAT 上的 M1 和 M2 均已完成种子 0–4 的实验，共 40 次。每种数据集和变体组合的均值、总体标准差以及执行过程见[逐种子结果](results/m1_m2_runs.csv)、[汇总数据](results/m1_m2_summary.csv)和[复现日志](复现日志.md)。
 
@@ -10,7 +12,7 @@ Cora、AMAP、EAT、UAT 上的 M1 和 M2 均已完成种子 0–4 的实验，�
 
 Windows 11（构建号 26300），Python 3.14.6，Intel Core i5-1340P CPU。M1、M2 的线性代数和聚类线程数上限为 4。依赖版本见 `requirements-m1-m2.txt`。
 
-在 `part_b` 目录打开 PowerShell。新环境可以用下列命令创建，已有相同依赖时可以直接用现有 Python。
+在 `coco_single_view_ablation` 目录打开 PowerShell。新环境可以用下列命令创建，已有相同依赖时可以直接用现有 Python。
 
 ```powershell
 python --version
@@ -20,7 +22,7 @@ python -m venv .venv
 
 ## 数据与参数
 
-使用 ICLR 2026 论文 *Compactness and Consistency: A Conjoint Framework for Deep Graph Clustering* 的 [CoCo 官方实现](https://github.com/juweipku/CoCo)及课程工作区中提供的 `CoCo-main.zip`。脚本默认先查找 `part_b` 上一级的 `CoCo-main.zip`，然后查找小组仓库里的 `CoCo-main/dataset/`。也可用 `--archive` 指定数据包，或用 `--data-dir` 指定已经解压的数据目录。数据集包含带数据集前缀的 `adj.npy`、`feat.npy`、`label.npy`。小组仓库含 Cora、EAT、UAT，AMAP 需使用本地数据包或自行准备解压目录。
+使用 ICLR 2026 论文 *Compactness and Consistency: A Conjoint Framework for Deep Graph Clustering* 的 [CoCo 官方实现](https://github.com/juweipku/CoCo)及课程工作区中提供的 `CoCo-main.zip`。脚本默认先查找实验目录上一级的 `CoCo-main.zip`，然后查找小组仓库里的 `CoCo-main/dataset/`。也可用 `--archive` 指定数据包，或用 `--data-dir` 指定已经解压的数据目录。数据集包含带数据集前缀的 `adj.npy`、`feat.npy`、`label.npy`。小组仓库含 Cora、EAT、UAT，AMAP 需使用本地数据包或自行准备解压目录。
 
 本机数据包 SHA-256 为 `db7dfdd0ad53ded238838bcb0a4b47e6222b346fa461e05f62b1e2c8f96c1367`。
 
@@ -35,7 +37,7 @@ PPR 的传送概率 α 为 0.2。脚本用 NumPy 和 SciPy 实现官方代码中
 
 ## Cora 验证
 
-在 `part_b` 目录执行，得到同一随机种子下的两行记录。使用现有环境时可将解释器路径换成 `python`。
+在实验目录执行，得到同一随机种子下的两行记录。使用现有环境时可将解释器路径换成 `python`。
 
 ```powershell
 .\.venv\Scripts\python.exe .\run_m1_m2.py --datasets cora --seeds 0 --output .\results\cora_seed0.csv
@@ -45,7 +47,7 @@ CSV 记录数据集、变体、种子及 ACC、NMI、ARI、macro-F1，所有指�
 
 ## 四个数据集的五种子实验
 
-下面的命令在 `part_b` 目录运行，假设课程的 `CoCo-main.zip` 位于小组仓库目录旁边。数据包放在其他位置时，修改 `--archive` 后面的路径。新建虚拟环境后运行时，将 `python` 替换成 `.\.venv\Scripts\python.exe`。
+下面的命令在实验目录运行，假设课程的 `CoCo-main.zip` 位于小组仓库目录旁边。数据包放在其他位置时，修改 `--archive` 后面的路径。新建虚拟环境后运行时，将 `python` 替换成 `.\.venv\Scripts\python.exe`。
 
 ```powershell
 python -X utf8 .\run_m1_m2.py --archive ..\..\CoCo-main.zip --datasets cora amap eat uat --seeds 0 1 2 3 4 --output .\results\m1_m2_runs.csv
