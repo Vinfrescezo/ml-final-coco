@@ -1,0 +1,13 @@
+# Local Python environment and caches
+/.venv/
+__pycache__/
+*.py[cod]
+
+# Original input data
+/dataset/
+/CoCo-main/
+/CoCo-main.zip
+
+# New runs write to the root. Keep the submitted records in results/.
+/C_runs.csv
+/C_summary.csv
