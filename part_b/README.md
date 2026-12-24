@@ -2,11 +2,13 @@
 
 ## 实验范围
 
-M1 使用原图的局部滤波特征，M2 使用 PPR 扩散图的全局滤波特征。两者都直接对滤波特征做 K-means。M1、M2 的正式实验覆盖 Cora、AMAP、EAT、UAT 四个数据集，每个组合运行 5 个随机种子。B 还负责 EAT、UAT 上的 M5，并在小组报告和汇报中讲解主结果。
+按更新后的小组实验分工，成员 B 负责论文图 2 的 M1、M2 消融。M1 使用原图的局部滤波特征，M2 使用 PPR 扩散图的全局滤波特征。两者都直接对滤波特征做 K-means，无需模型训练。
+
+Cora、AMAP、EAT、UAT 上的 M1 和 M2 均已完成种子 0–4 的实验，共 40 次。每种数据集和变体组合的均值、总体标准差以及执行过程见[逐种子结果](results/m1_m2_runs.csv)、[汇总数据](results/m1_m2_summary.csv)和[复现日志](复现日志.md)。
 
 ## 测试环境
 
-Windows 11（构建号 26300），Python 3.14.6，Intel Core i5-1340P CPU。M1、M2 的线性代数和聚类线程数上限为 4。依赖版本见 `requirements-m1-m2.txt`。M5 的 PyTorch 环境、设备和运行命令随实测记录补充。
+Windows 11（构建号 26300），Python 3.14.6，Intel Core i5-1340P CPU。M1、M2 的线性代数和聚类线程数上限为 4。依赖版本见 `requirements-m1-m2.txt`。
 
 在 `part_b` 目录打开 PowerShell。新环境可以用下列命令创建，已有相同依赖时可以直接用现有 Python。
 
@@ -53,7 +55,3 @@ python -X utf8 .\summarize_m1_m2.py .\results\m1_m2_runs.csv .\results\m1_m2_sum
 第一条命令写入 40 行[逐种子结果](results/m1_m2_runs.csv)。第二条命令先核对每个数据集和变体是否恰好有种子 0–4 的五行，再对每个指标单独计算均值和总体标准差，输出 8 行[汇总数据](results/m1_m2_summary.csv)。计算时保留原始精度，表格展示时保留两位小数。
 
 设某组某个指标的五次分数为 $x_0,\ldots,x_4$。均值是 $\bar{x}=\sum_{i=0}^{4}x_i/5$，标准差是 $\sigma=\sqrt{\sum_{i=0}^{4}(x_i-\bar{x})^2/5}$。代码里的 `mean(axis=0)` 和 `std(axis=0, ddof=0)` 分别按列计算这两个值。分母取 5，与 CoCo 官方训练脚本中 NumPy 的 `std()` 默认设置一致。在 Excel 中可用 `AVERAGE` 和 `STDEV.P` 对同一组的五个分数计算。
-
-## 主结果与 M5
-
-小组已有的 Table 1 主结果在仓库根目录的 `old_logs/`，对应的环境和超参数见根目录的 `环境配置说明.md`。已有 M5 日志对应 Cora。B 部分后续在同一套小组训练环境下用 `CoCo-main/train.py` 的 `--no_compact` 跑 EAT、UAT。
