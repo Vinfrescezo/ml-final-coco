@@ -1,76 +1,69 @@
-# CoCo 单视角消融实验环境与运行说明
+# CoCo 单视角消融实验
 
-实验负责人为刘龙雨。实验复现
+刘龙雨负责 Cora、AMAP、EAT 和 UAT 上的 M1、M2 单视角消融。M1 对原图的局部滤波特征做 K-means，M2 对 PPR 扩散图的全局滤波特征做 K-means。入口直接调用 CoCo 的数据加载、滤波、聚类和评估函数。[CoCo 发布代码](https://github.com/juweipku/CoCo/tree/ba4ac161e4270a7b48e9b09c49bf8ba449e2afae)
 
-## 实验范围
+## 仓库中的位置
 
-本实验复现论文图 2 中的 M1、M2 单视角消融。M1 使用原图的局部滤波特征，M2 使用 PPR 扩散图的全局滤波特征。两者都直接对滤波特征做 K-means，无需模型训练。
-
-Cora、AMAP、EAT、UAT 上的 M1 和 M2 均已完成种子 0–4 的实验，共 40 次。执行过程见[复现日志](复现日志.md)。
-
-| 路径 | 内容 |
+| 路径 | 用途 |
 | --- | --- |
-| `scripts/run_cora.py`、`run_eat.py`、`run_uat.py`、`run_amap.py` | 各数据集的运行入口，每次运行一个种子的 M1 和 M2 |
-| `scripts/summarize_runs.py` | 核对四份日志并导出逐种子明细和统计汇总 |
-| `examples/local_laplacian.py` | 三节点小图上的局部拉普拉斯滤波演示 |
-| [`results/`](results/) | 四份运行日志、[逐种子明细](results/per_seed.csv)和[结果汇总](results/summary.csv) |
+| `CoCo-main/` | 小组共享的 CoCo 源码和 `dataset/` 数据 |
+| [scripts/run_m1_m2.py](scripts/run_m1_m2.py) | 实验入口，负责切换源码、适配 CPU 和导出结果 |
+| `coco_single_view_ablation/CoCo/` | 随实验提交的四个 CoCo 源文件，用于运行固定版本 |
+| [results/per_seed.csv](results/per_seed.csv) · [results/summary.csv](results/summary.csv) | 10 个种子的总明细与总汇总 |
+| [requirements.txt](requirements.txt) · [复现日志.md](复现日志.md) | 依赖版本与复现记录 |
 
-## 测试环境
+## 配置环境
 
-Windows 11（构建号 26300）、Python 3.14.6、Intel Core i5-1340P CPU。依赖版本见 `requirements.txt`。
-
-在 `coco_single_view_ablation` 目录打开 PowerShell。新环境可以用下列命令创建，已有相同依赖时可以直接用现有 Python。
+下列命令均从 `ml-final-coco` 仓库根目录运行。测试环境为 Windows 11、Python 3.14.6、Intel Core i5-1340P、PyTorch 2.9.1+cpu。
 
 ```powershell
-python --version
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r .\requirements.txt
+.\.venv\Scripts\python.exe -m pip install "torch==2.9.1+cpu" --index-url https://download.pytorch.org/whl/cpu
+.\.venv\Scripts\python.exe -m pip install -r .\coco_single_view_ablation\requirements.txt
 ```
 
-## 数据与参数
+## 准备数据
 
-实验数据来自 CoCo 官方实现中提供的 `CoCo-main.zip`。四个运行脚本从仓库的 `CoCo-main/dataset/<数据集>/` 读取带数据集前缀的 `adj.npy`、`feat.npy`、`label.npy`。Cora、EAT、UAT 已在小组仓库中，AMAP 的三个文件需放到 `CoCo-main/dataset/amap/`。[CoCo 官方实现](https://github.com/juweipku/CoCo)
+默认从 `CoCo-main/dataset/<数据集>/` 读取 `<数据集>_adj.npy`、`<数据集>_feat.npy`、`<数据集>_label.npy`。Git 仓库提供 Cora、EAT 和 UAT。AMAP 数据目录受仓库的 `.gitignore` 排除，新克隆需先从链接下载 `amap.zip`，再把三个 `.npy` 文件放到 `CoCo-main/dataset/amap/`。校验值见[复现日志](复现日志.md#代码与数据来源)。[AMAP 数据包](https://drive.google.com/file/d/1qqLWPnBOPkFktHfGMrY9nu8hioyVZV31/view)
 
-本机数据包 SHA-256 为 `db7dfdd0ad53ded238838bcb0a4b47e6222b346fa461e05f62b1e2c8f96c1367`。
+如果数据另存他处，用 `--data-root` 指向包含 `dataset/` 的目录。比如数据在 `D:/GraphData/dataset/amap/`，则传入 `--data-root D:/GraphData`。
 
-| 数据集 | 原始特征维数 | PCA 后维数 | 滤波次数 | 簇数 |
-| --- | ---: | ---: | ---: | ---: |
-| Cora | 1433 | 500 | 2 | 7 |
-| AMAP | 745 | 745 | 3 | 8 |
-| EAT | 203 | 203 | 3 | 4 |
-| UAT | 239 | 239 | 3 | 4 |
+| 数据集 | 节点 × 原始特征 | PCA | 滤波轮数 | 簇数 |
+| --- | ---: | --- | ---: | ---: |
+| Cora | 2708 × 1433 | 500 维 | 2 | 7 |
+| AMAP | 7650 × 745 | 关闭 | 3 | 8 |
+| EAT | 399 × 203 | 关闭 | 3 | 4 |
+| UAT | 1190 × 239 | 关闭 | 3 | 4 |
 
-PPR 的传送概率 α 为 0.2。脚本用 NumPy 和 SciPy 实现官方代码中的归一化与滤波，用 scikit-learn 的 K-means 做 CPU 聚类。每个种子使用 `init="random"`、`n_init=20`。scikit-learn 完成 20 次聚类后按簇内平方和选结果。官方代码先比较 20 组初始中心与样本间的距离之和，再从选出的初始中心执行一次聚类。PPR 线性求解使用 float32。初始化、数值精度和软件版本是和论文图 2 比较时需要记录的差异。
+## 运行与导出
 
-CSV 中的 ACC、NMI、ARI 和 Macro-F1 都乘以 100。ACC 和 Macro-F1 使用匈牙利算法对齐标签。
-
-## 运行实验
-
-在实验目录执行。命令末尾的 `0` 是种子编号。使用虚拟环境时，将 `python` 换成 `.\.venv\Scripts\python.exe`。
+使用同级 `CoCo-main` 的源码和数据，默认运行种子 0–9。
 
 ```powershell
-python -X utf8 .\examples\local_laplacian.py
-python -X utf8 .\scripts\run_cora.py 0
+.\.venv\Scripts\python.exe -B -X utf8 .\coco_single_view_ablation\scripts\run_m1_m2.py --output-dir .\m1-m2-rerun
 ```
 
-下面的命令运行四个数据集的种子 0–4，保存四份运行日志，并生成 40 行明细和 8 行汇总。
+使用实验目录随附的 CoCo 源码，继续读取同一份共享数据。
 
 ```powershell
-[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
-foreach ($dataset in 'cora', 'eat', 'uat', 'amap') {
-    $threads = if ($dataset -in 'eat', 'uat') { '2' } else { '4' }
-    $env:OMP_NUM_THREADS = $threads
-    $env:MKL_NUM_THREADS = $threads
-    $env:LOKY_MAX_CPU_COUNT = $threads
-    & {
-        foreach ($seed in 0..4) {
-            Write-Output "--- $($dataset.ToUpperInvariant()) seed $seed ---"
-            python -X utf8 ".\scripts\run_$dataset.py" $seed
-            if ($LASTEXITCODE -ne 0) { throw "$dataset seed $seed failed" }
-        }
-    } | Tee-Object -FilePath ".\results\${dataset}_seeds_0-4.txt"
-}
-python -X utf8 .\scripts\summarize_runs.py
+.\.venv\Scripts\python.exe -B -X utf8 .\coco_single_view_ablation\scripts\run_m1_m2.py --coco-dir .\coco_single_view_ablation\CoCo --data-root .\CoCo-main --output-dir .\m1-m2-rerun-local
 ```
 
-均值等于五次分数之和除以 5。总体标准差是五个平方偏差的平均值再开平方，分母同为 5（`ddof=0`）。在 Excel 中可用 `AVERAGE` 和 `STDEV.P` 计算。两张 CSV 都使用日志中保留两位小数的分数。
+如需单独运行种子 0–4，在命令中加 `--runs 5`。例如只跑 EAT 和 UAT，并将两张表保存到单独目录。
+
+```powershell
+.\.venv\Scripts\python.exe -B -X utf8 .\coco_single_view_ablation\scripts\run_m1_m2.py --datasets eat uat --runs 5 --output-dir .\m1-m2-five-seeds
+```
+
+完整运行导出 80 行明细和 8 行汇总。每个数据集与变体独立分组，ACC、NMI、ARI 和 Macro-F1 均用百分数尺度记录。均值和总体标准差（`ddof=0`）使用逐种子原始分数计算，汇总保留两位小数。Excel 中可用 `AVERAGE` 和 `STDEV.P` 核对。
+
+## 各数据集的五种子结果
+
+从逐种子总表取种子 0–4 的分数，重新计算各数据集的均值与总体标准差。每份明细含 M1 和 M2 各 5 行，每份汇总含 2 行。
+
+| 数据集 | 逐种子结果 | 均值与总体标准差 |
+| --- | --- | --- |
+| Cora | [明细](results/cora/per_seed.csv) | [汇总](results/cora/summary.csv) |
+| AMAP | [明细](results/amap/per_seed.csv) | [汇总](results/amap/summary.csv) |
+| EAT | [明细](results/eat/per_seed.csv) | [汇总](results/eat/summary.csv) |
+| UAT | [明细](results/uat/per_seed.csv) | [汇总](results/uat/summary.csv) |
