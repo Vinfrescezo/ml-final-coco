@@ -9,7 +9,7 @@
 | `CoCo-main/` | 小组共享的 CoCo 源码和 `dataset/` 数据 |
 | [scripts/run_m1_m2.py](scripts/run_m1_m2.py) | 实验入口，负责切换源码、适配 CPU 和导出结果 |
 | `coco_single_view_ablation/CoCo/` | 随实验提交的四个 CoCo 源文件，用于运行固定版本 |
-| [results/per_seed.csv](results/per_seed.csv) · [results/summary.csv](results/summary.csv) | 逐种子结果与汇总 |
+| [results/per_seed.csv](results/per_seed.csv) · [results/summary.csv](results/summary.csv) | 10 个种子的总明细与总汇总 |
 | [requirements.txt](requirements.txt) · [复现日志.md](复现日志.md) | 依赖版本与复现记录 |
 
 ## 配置环境
@@ -56,3 +56,14 @@ python -m venv .venv
 ```
 
 完整运行导出 80 行明细和 8 行汇总。每个数据集与变体独立分组，ACC、NMI、ARI 和 Macro-F1 均用百分数尺度记录。均值和总体标准差（`ddof=0`）使用逐种子原始分数计算，汇总保留两位小数。Excel 中可用 `AVERAGE` 和 `STDEV.P` 核对。
+
+## 各数据集的五种子结果
+
+从逐种子总表取种子 0–4 的分数，重新计算各数据集的均值与总体标准差。每份明细含 M1 和 M2 各 5 行，每份汇总含 2 行。
+
+| 数据集 | 逐种子结果 | 均值与总体标准差 |
+| --- | --- | --- |
+| Cora | [明细](results/cora/per_seed.csv) | [汇总](results/cora/summary.csv) |
+| AMAP | [明细](results/amap/per_seed.csv) | [汇总](results/amap/summary.csv) |
+| EAT | [明细](results/eat/per_seed.csv) | [汇总](results/eat/summary.csv) |
+| UAT | [明细](results/uat/per_seed.csv) | [汇总](results/uat/summary.csv) |

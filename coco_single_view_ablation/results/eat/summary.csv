@@ -1,0 +1,3 @@
+dataset,variant,n_seeds,ACC_mean,ACC_std,NMI_mean,NMI_std,ARI_mean,ARI_std,Macro-F1_mean,Macro-F1_std
+eat,M1,5,48.02,3.15,25.01,2.01,18.80,2.26,45.85,5.02
+eat,M2,5,32.28,3.24,9.08,3.83,2.24,1.59,21.62,4.81
