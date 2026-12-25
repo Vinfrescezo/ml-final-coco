@@ -1,0 +1,25 @@
+{
+  "finish": "2026-12-25T21:54:36.203711+08:00",
+  "jobs": [
+    {
+      "dataset": "amap",
+      "rows": 10,
+      "seconds": 58.15182830000049
+    },
+    {
+      "dataset": "cora",
+      "rows": 10,
+      "seconds": 41.697979399999895
+    },
+    {
+      "dataset": "eat",
+      "rows": 10,
+      "seconds": 3.3739676000004692
+    },
+    {
+      "dataset": "uat",
+      "rows": 10,
+      "seconds": 3.2106370000001334
+    }
+  ]
+}

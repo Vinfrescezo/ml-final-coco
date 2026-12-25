@@ -1,0 +1,144 @@
+{
+  "start": "2026-12-25T21:53:26.435896+08:00",
+  "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "numpy": "2.3.1",
+  "torch": "2.14.1+cpu",
+  "scipy": "1.16.3",
+  "sklearn": "1.8.0",
+  "device": "cpu",
+  "workers": 2,
+  "threads": 4,
+  "phase": "exploratory_by_dataset",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "seed_plan": {
+    "tune": [
+      10,
+      11,
+      12
+    ],
+    "main": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "candidates": {
+    "paper3": [
+      "paper",
+      3,
+      true
+    ],
+    "paper3_b0": [
+      "paper",
+      3,
+      false
+    ],
+    "paper5": [
+      "paper",
+      5,
+      true
+    ],
+    "paper5_b0": [
+      "paper",
+      5,
+      false
+    ],
+    "source": [
+      "source",
+      0,
+      true
+    ],
+    "source_b0": [
+      "source",
+      0,
+      false
+    ],
+    "unit3": [
+      "paper",
+      3,
+      true
+    ],
+    "unit5": [
+      "paper",
+      5,
+      true
+    ],
+    "unit_source": [
+      "source",
+      0,
+      true
+    ],
+    "center_unit3": [
+      "paper",
+      3,
+      true
+    ]
+  },
+  "normalize_rows": [
+    "unit3",
+    "unit5",
+    "unit_source",
+    "center_unit3"
+  ],
+  "center_features": [
+    "center_unit3"
+  ],
+  "selection": "For each dataset minimize MAE over all 8 view-metric pairs on calibration seeds 10-12. Additional analysis after pooled run.",
+  "kmeans": {
+    "init": "k-means++",
+    "n_init": 20,
+    "max_iter": 500,
+    "tol": 0.0001,
+    "algorithm": "lloyd"
+  },
+  "em_steps": 10,
+  "rank": 64,
+  "sigma": 0.1,
+  "alpha": 0.2,
+  "ppr_threshold_paper": 0.0001,
+  "projection": "fixed at initialization",
+  "datasets": {
+    "cora": {
+      "width": 1500,
+      "clusters": 7,
+      "activation": "leakyrelu"
+    },
+    "amap": {
+      "width": 500,
+      "clusters": 8,
+      "activation": "linear"
+    },
+    "eat": {
+      "width": 1500,
+      "clusters": 4,
+      "activation": "linear"
+    },
+    "uat": {
+      "width": 500,
+      "clusters": 4,
+      "activation": "linear"
+    }
+  },
+  "code_sha256": {
+    "adjust.py": "439a2a3f1b9a0f06915c0c4d4e13ed56aeb64d5dd02e7f18b97054abe3fd0ea5",
+    "run.py": "9e0f1547ea7ab6d49debb626d0e5ffde9e4c3d7b406ab18c8b8d4621e5e94acd",
+    "projection.py": "16a08fe27f551e1a8a5f0996e2961bc677c8c44fd12bcfa2c3b0ea9490a6aefe",
+    "graph.py": "ffc799b06752639c4e3e79f836f7472da03a796ae6a1e64229285c0f29fa2c2d",
+    "by_dataset.py": "be278d64fad857df6a1789c529e5ac20687cae1247399cdfe6f3386df0bb0ab6"
+  },
+  "chosen": {
+    "cora": "unit_source",
+    "amap": "paper3",
+    "eat": "center_unit3",
+    "uat": "unit_source"
+  }
+}
