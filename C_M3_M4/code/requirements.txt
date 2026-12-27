@@ -1,0 +1,8 @@
+# CoCo M3/M4 | Windows 11 x64, CPython 3.13.5, CPU
+# PyTorch distribution metadata: 2.14.1. Runtime: 2.14.1+cpu.
+numpy==2.3.1
+scipy==1.16.3
+torch==2.14.1
+scikit-learn==1.8.0
+threadpoolctl==3.6.0
+joblib==1.5.3
