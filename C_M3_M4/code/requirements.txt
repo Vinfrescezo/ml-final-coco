@@ -6,3 +6,6 @@ torch==2.14.1
 scikit-learn==1.8.0
 threadpoolctl==3.6.0
 joblib==1.5.3
+# GPU only, bundled under _gpu on this PC with a local CUDA 11 runtime
+# cupy-cuda11x==13.6.0
+# fastrlock==0.8.3
