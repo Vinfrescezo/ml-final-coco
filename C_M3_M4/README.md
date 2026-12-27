@@ -1,33 +1,28 @@
-# CoCo C 组 · M3、M4 单视角消融（固定参数版）
+# C 组 · M3 和 M4 的单视角消融
 
-[实验汇总表](C_summary.csv) 记录四个数据集上 M3 和 M4 的均值与总体标准差。ACC、NMI、ARI、宏平均 F1 均乘以 100。[逐次结果](results/) 含 8 份 CSV，每份 5 个随机种子（0–4），共 40 条记录。
+## 汇总建议
 
-## 直接运行
+请先看根目录的 [C_summary.csv](C_summary.csv)。按原分工，Cora、AMAP、EAT、UAT 各跑 M3 和 M4，每组使用种子 0–4。表中报告 ACC、NMI、ARI 和宏平均 F1 的均值与总体标准差。各项指标均已乘以 100。results 文件夹里的 8 份 CSV 各有 5 条逐次结果。
 
-使用 Python 3.13.5 和 CPU。在解压后的本目录中执行下列命令，将 --data 后的路径换成原始 CoCo 项目的 dataset 路径。
+M3 使用原图的局部视角，M4 使用 PPR 扩散图的全局视角。两个变体都对各自的特征做投影、10 步 EM 低秩重构、残差相加和行归一化，再用 K-means 聚类。
 
-```powershell
+本次将固定随机投影（fixed，第 0 轮）列为建议汇总结果。单视角缺少完整模型一致性损失所需的另一视角。我们在[新版论文第 3.3 节](https://arxiv.org/pdf/2610.11506v1#page=7)中没有找到这两个变体单独更新投影层的明确步骤，因此将固定投影作为一种复现假设。另外用自定义的无监督目标训练投影层 1000 轮（trained_proxy），仅供对照。两种做法与图 2 仍有差距，差距原因尚未确定。
+
+## 如何核对
+
+- code/run_c.py 是实际运行入口。graph.py 实现两种滤波，projection.py 实现单视角投影、低秩重构和训练对照，kmeans_gpu.py 提供聚类函数。此次 K-means 使用 CPU。
+- supplement/runs.csv 保存两种做法各 10 个种子的 160 条评分。筛选 mode=fixed 且 seed 为 0–4 即可得到 results 中的 40 条记录。
+- supplement/summary.csv 同时列出 5 个和 10 个种子的汇总。筛选 n_seeds=5 且 mode=fixed 即为 C_summary.csv。两组种子有重叠，请勿合并计数。
+- supplement/training.csv 和 settings.json 保存训练检查点和运行配置。supplement/comparison.csv 用 10 个种子的均值做对照。code/figure2.csv 是从图 2 估读的参考值，存在读图误差。
+
+## 复跑
+
+在解压后的 C_M3_M4_v1 目录运行以下命令。原始数据集需另备，将 --data 后的路径替换为包含 cora、amap、eat、uat 四个子目录的 dataset 路径，每个子目录需要对应的 adj、feat、label 三个 .npy 文件。--output 需指向尚未创建的目录。
+
+```sh
 python -m pip install -r code/requirements.txt
-python -B code/run_c.py --data "../CoCo-main/dataset"
+python -B code/run_c.py --data "../CoCo-main/dataset" --device cpu --output repeat
+python -B code/summarize.py repeat
 ```
 
-数据目录需包含 cora、amap、eat、uat 四个子目录。每个子目录有邻接矩阵、特征和标签三个文件，例如 cora/cora_adj.npy、cora/cora_feat.npy、cora/cora_label.npy。数据集需另备。
-
-程序只读取原始数据和源码，固定参数保存在 [code/run_c.py](code/run_c.py) 的 PRESETS 中。运行后在当前目录新建带时间戳的 C_results_… 文件夹，输出 C_summary.csv、results/ 和 supplement/。可用 --out 指定新目录。已有目录不会被覆盖。
-
-## 固定配置
-
-| 数据集 | 配置 | 滤波层数 | 投影前处理 |
-| --- | --- | ---: | --- |
-| Cora | unit_source | 2 | 滤波前 PCA 至 500 维，滤波后逐行 L2 归一化 |
-| AMAP | paper3 | 3 | 保留滤波输出 |
-| EAT | center_unit3 | 3 | 特征中心化后逐行 L2 归一化 |
-| UAT | unit_source | 3 | 逐行 L2 归一化 |
-
-同一数据集的 M3 和 M4 使用同一套参数。M3 使用局部原图，M4 使用全局 PPR 扩散图。各自使用带偏置的固定随机投影，执行 10 步 EM 低秩重构，子空间维度为 64。重构与原投影相加后逐行 L2 归一化。K-means++ 每个种子运行 20 次初始化，按簇内平方和选解。聚类完成后才读取真实标签评分。
-
-## 已有记录与复跑输出
-
-[supplement](supplement/) 保存之前按数据集调参的日志、配置排名和对照表。当时使用种子 10–12 比较 10 套配置，按每个数据集两个变体共 8 项评分与论文图 2 估读值的平均绝对偏差选择参数。选参用过相同数据集的评价结果，因此属于探索性调参，不能当作独立验证。
-
-[历史对照表](supplement/comparison.csv) 中 new_mean 和 new_std 为本组实测统计，fig2_estimate 为图中估读值。原始日志中的源码校验值对应当时的程序。本版沿用已选参数，省去选参和论文对照步骤。历史对照表和配置排名仅供查阅，新运行的日志记录本版源码校验值。不同硬件或数值库可能造成结果波动。
+原始入口会运行 10 个种子的两种设置，并生成含 5 个种子汇总的表。按上述筛选条件即可核对主表。实验使用 Python 3.13.5，EM 和投影训练使用 CuPy 13.6.0 与 CUDA 11.8。以上命令提供 CPU 跑法，运行较慢，数值可能受硬件与浮点运算影响。使用 GPU 时请另装匹配的 CuPy 和 CUDA，设置本机 CUDA_PATH，并将 --device cpu 改为 --device cuda。压缩包不含数据集、依赖安装目录或缓存。

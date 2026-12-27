@@ -1,144 +1,115 @@
 {
-  "start": "2026-12-25T21:53:26.435896+08:00",
-  "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+  "start": "2026-12-25T19:27:41.708833+08:00",
+  "data": "D:\\Desktop\\CoCo-C\\CoCo-main\\dataset",
   "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
   "numpy": "2.3.1",
   "torch": "2.14.1+cpu",
+  "scikit-learn": "1.8.0",
   "scipy": "1.16.3",
-  "sklearn": "1.8.0",
-  "device": "cpu",
-  "workers": 2,
-  "threads": 4,
-  "phase": "exploratory_by_dataset",
+  "device": "cuda",
+  "threads": 6,
   "seeds": [
     0,
     1,
     2,
     3,
-    4
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
   ],
-  "seed_plan": {
-    "tune": [
-      10,
-      11,
-      12
+  "config": {
+    "cora": [
+      2708,
+      1433,
+      7,
+      1500,
+      0.005,
+      "leakyrelu"
     ],
-    "main": [
-      0,
-      1,
-      2,
-      3,
-      4
+    "amap": [
+      7650,
+      745,
+      8,
+      500,
+      1e-05,
+      "linear"
+    ],
+    "eat": [
+      399,
+      203,
+      4,
+      1500,
+      0.0001,
+      "linear"
+    ],
+    "uat": [
+      1190,
+      239,
+      4,
+      500,
+      0.001,
+      "linear"
     ]
   },
-  "candidates": {
-    "paper3": [
-      "paper",
-      3,
-      true
-    ],
-    "paper3_b0": [
-      "paper",
-      3,
-      false
-    ],
-    "paper5": [
-      "paper",
-      5,
-      true
-    ],
-    "paper5_b0": [
-      "paper",
-      5,
-      false
-    ],
-    "source": [
-      "source",
-      0,
-      true
-    ],
-    "source_b0": [
-      "source",
-      0,
-      false
-    ],
-    "unit3": [
-      "paper",
-      3,
-      true
-    ],
-    "unit5": [
-      "paper",
-      5,
-      true
-    ],
-    "unit_source": [
-      "source",
-      0,
-      true
-    ],
-    "center_unit3": [
-      "paper",
-      3,
-      true
-    ]
-  },
-  "normalize_rows": [
-    "unit3",
-    "unit5",
-    "unit_source",
-    "center_unit3"
-  ],
-  "center_features": [
-    "center_unit3"
-  ],
-  "selection": "For each dataset minimize MAE over all 8 view-metric pairs on calibration seeds 10-12. Additional analysis after pooled run.",
-  "kmeans": {
-    "init": "k-means++",
-    "n_init": 20,
-    "max_iter": 500,
-    "tol": 0.0001,
-    "algorithm": "lloyd"
-  },
-  "em_steps": 10,
-  "rank": 64,
-  "sigma": 0.1,
   "alpha": 0.2,
-  "ppr_threshold_paper": 0.0001,
-  "projection": "fixed at initialization",
-  "datasets": {
+  "threshold": 0.0001,
+  "filter_steps": 3,
+  "K": 64,
+  "EM_steps": 10,
+  "sigma": 0.1,
+  "proxy_epochs": 1000,
+  "anchor_weight": 1.0,
+  "rates": "from source setup.py",
+  "selection": "fixed step 0 vs proxy final only",
+  "filters": {
     "cora": {
-      "width": 1500,
-      "clusters": 7,
-      "activation": "leakyrelu"
+      "M3": {
+        "kappa": 1.4826305724416151,
+        "nnz": 13264
+      },
+      "M4": {
+        "kappa": 0.7681948814429932,
+        "nnz": 809194
+      }
     },
     "amap": {
-      "width": 500,
-      "clusters": 8,
-      "activation": "linear"
+      "M3": {
+        "kappa": 1.5333055924877137,
+        "nnz": 245812
+      },
+      "M4": {
+        "kappa": 0.7658978711673038,
+        "nnz": 6306962
+      }
     },
     "eat": {
-      "width": 1500,
-      "clusters": 4,
-      "activation": "linear"
+      "M3": {
+        "kappa": 1.4177189852529333,
+        "nnz": 12385
+      },
+      "M4": {
+        "kappa": 0.6003175052487276,
+        "nnz": 152315
+      }
     },
     "uat": {
-      "width": 500,
-      "clusters": 4,
-      "activation": "linear"
+      "M3": {
+        "kappa": 1.3842489263348625,
+        "nnz": 28388
+      },
+      "M4": {
+        "kappa": 0.6902359768657818,
+        "nnz": 602032
+      }
     }
   },
-  "code_sha256": {
-    "adjust.py": "439a2a3f1b9a0f06915c0c4d4e13ed56aeb64d5dd02e7f18b97054abe3fd0ea5",
-    "run.py": "9e0f1547ea7ab6d49debb626d0e5ffde9e4c3d7b406ab18c8b8d4621e5e94acd",
-    "projection.py": "16a08fe27f551e1a8a5f0996e2961bc677c8c44fd12bcfa2c3b0ea9490a6aefe",
-    "graph.py": "ffc799b06752639c4e3e79f836f7472da03a796ae6a1e64229285c0f29fa2c2d",
-    "by_dataset.py": "be278d64fad857df6a1789c529e5ac20687cae1247399cdfe6f3386df0bb0ab6"
-  },
-  "chosen": {
-    "cora": "unit_source",
-    "amap": "paper3",
-    "eat": "center_unit3",
-    "uat": "unit_source"
-  }
+  "cupy": "13.6.0",
+  "gpu": "b'NVIDIA GeForce RTX 4060 Laptop GPU'",
+  "runtime": 11080,
+  "finish": "2026-12-25T19:34:43.374868+08:00",
+  "seconds": 421.6521828
 }
