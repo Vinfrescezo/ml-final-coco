@@ -40,3 +40,7 @@ AMAP M1 的 ACC 提高 15.70 个百分点，与图示仍差 21.30 个百分点�
 .\.venv\Scripts\python.exe -B -X utf8 .\coco_single_view_ablation\supplementary\pca\run_pca_comparison.py --runs 10 --coco-dir .\coco_single_view_ablation\CoCo --data-root .\CoCo-main --output-dir .\m1-m2-pca-rerun
 .\.venv\Scripts\python.exe -B -X utf8 .\coco_single_view_ablation\supplementary\pca\compare_pca_results.py --output-dir .\m1-m2-pca-rerun
 ```
+
+## 3. 两版 K-means 初始化
+
+[两版 K-means 初始化对照](kmeans_initialization.md)说明了早期 scikit-learn 和正式 CoCo 复现的中心筛选差异，附有对应的历史提交和源码链接。
