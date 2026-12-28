@@ -10,6 +10,7 @@
 | [scripts/run_m1_m2.py](scripts/run_m1_m2.py) | 实验入口，负责切换源码、适配 CPU 和导出结果 |
 | `coco_single_view_ablation/CoCo/` | 随实验提交的四个 CoCo 源文件，用于运行固定版本 |
 | [results/per_seed.csv](results/per_seed.csv) · [results/summary.csv](results/summary.csv) | 10 个种子的总明细与总汇总 |
+| [补充验证](supplementary/README.md) | 十种子与论文图 2 对照、PCA 实验记录与复跑命令 |
 | [requirements.txt](requirements.txt) · [复现日志.md](复现日志.md) | 依赖版本与复现记录 |
 
 ## 配置环境
